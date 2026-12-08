@@ -9,6 +9,9 @@
   App.$ = $;
   App.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const IC = {
+    act: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6 0-10-7-10-7a18 18 0 0 1 5.1-5.9M9.9 4.2A9.7 9.7 0 0 1 12 4c6 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
     home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -24,8 +27,21 @@
     whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>', chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>', map: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
-    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
+    act: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M9.9 4.2A10 10 0 0 1 12 4c6 0 10 8 10 8a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s4 8 10 8a10 10 0 0 0 5.4-1.6M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/>',
+    act: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    act: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    act: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M9.9 4.2A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A16 16 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/>', more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
   };
+  IC.grid = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
+  IC.act = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
   App.ic = (n, sz) => '<svg class="ic" width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
   const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   App.tgl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? (+m[3]) + ' ' + BLN[+m[2] - 1] + ' ' + m[1] : (s || '-'); };
@@ -74,13 +90,16 @@
   // ---------- Navigasi per peran ----------
   function bangunNav() {
     const u = App.state.user, adm = App.isAdmin();
-    const item = [['beranda', 'Beranda', 'home'], ['kegiatan', 'Kegiatan', 'calendar'], adm && ['data', 'Data', 'users'], ['asisten', 'Asisten', 'sparkles'], ['saya', 'Saya', 'user']].filter(Boolean);
-    const tengah = Math.ceil(item.length / 2);
-    $('#nav').innerHTML = '<div class="navbrand"><img src="icons/logo-putih.png" alt="Ruang Sambung"></div>' + item.map((x, i) => (i === tengah ? '<span class="gap"></span>' : '') + '<a href="#/' + x[0] + '" data-k="' + x[0] + '">' + App.ic(x[2]) + '<span>' + x[1] + '</span></a>').join('');
-    document.body.dataset.fab = adm ? '1' : '0';
-    $('#fab').innerHTML = App.ic('plus', 26);
+    // v1.2: Asisten tidak lagi jadi tab. Tombol robot di tengah (HP) / kanan bawah (laptop) membuka Asisten untuk semua peran.
+    // HP: menu bawah = Beranda, Kegiatan, [robot], Data (admin), Saya. Laptop: sidebar menambah Laporan (admin) & Pengaturan (Admin Daerah); mudah ditambah menu baru.
+    const hp = [['beranda', 'Beranda', 'home'], ['kegiatan', 'Kegiatan', 'calendar'], adm && ['data', 'Data', 'users'], ['saya', 'Saya', 'user']].filter(Boolean);
+    const dsk = [adm && ['laporan', 'Laporan', 'chart'], App.isSuper() && ['pengaturan', 'Pengaturan', 'gear']].filter(Boolean);
+    const tengah = Math.ceil(hp.length / 2), tautan = (x, c) => '<a class="' + (c || '') + '" href="#/' + x[0] + '" data-k="' + x[0] + '">' + App.ic(x[2]) + '<span>' + x[1] + '</span></a>';
+    $('#nav').innerHTML = '<div class="navbrand"><img src="icons/logo-putih.png" alt="Ruang Sambung"></div>' + hp.map((x, i) => (i === tengah ? '<span class="gap"></span>' : '') + tautan(x)).join('') + dsk.map(x => tautan(x, 'dsk')).join('');
+    document.body.dataset.fab = '1';
+    $('#fab').innerHTML = '<img src="icons/robot-ai.png" alt="" width="72" height="72">';
   }
-  $('#fab').onclick = () => App.go('#/kegiatan/baru');
+  $('#fab').onclick = () => App.go('#/asisten');
   document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); App.go(a.dataset.go); } });
 
   // ---------- Router (hash) + muat halaman lazy ----------
@@ -99,12 +118,13 @@
   const ALIAS = { absen: 'kegiatan' };
   function parse() { const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent); return { nama: p[0] || 'beranda', params: p.slice(1) }; }
   async function route() {
-    const r = parse(), my = ++tok, u = App.state.user;
+    const r = parse(), my = ++tok, u = App.state.user; API.epoch = my;
     if (!u && r.nama !== 'login') return location.replace('#/login');
     if (u && r.nama === 'login') return location.replace('#/beranda');
     if (u && r.nama === 'data' && !App.isAdmin()) return location.replace('#/beranda');
-    document.body.dataset.shell = r.nama === 'login' ? 'bare' : 'app';
+    document.body.dataset.shell = r.nama === 'login' ? 'bare' : 'app'; document.body.dataset.page = r.nama; document.body.dataset.page = r.nama; document.body.dataset.page = r.nama; document.body.dataset.page = r.nama; document.body.dataset.page = r.nama; document.body.dataset.page = r.nama;
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === (ALIAS[r.nama] || r.nama)));
+    $('#fab').classList.toggle('on', r.nama === 'asisten');
     App.sheetTutup(); if (typeof bersih === 'function') { try { bersih(); } catch (e) { } bersih = null; }
     const el = $('#view'); el.innerHTML = App.skeleton(2);
     try {
@@ -133,12 +153,12 @@
   let diroute = false;
   // Muat awal 1 panggilan (server mengabaikan jamaah untuk operator). Dipakai juga setelah login.
   App.boot = function () {
-    return API.baca('boot', { jamaah: true }, { segar: 0, onData: (d, cache) => { terapBoot(d); if (cache) { diroute = true; route(); } } });
+    return API.baca('boot', { jamaah: true }, { segar: 0, global: true, onData: (d, cache) => { terapBoot(d); if (cache) { diroute = true; route(); } } });
   };
 
   async function mulai() {
     terapkanTema();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && App.state.user) API.baca('boot', { jamaah: true }, { segar: 60000, onData: (d, c) => !c && terapBoot(d) }).catch(() => { }); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && App.state.user) API.baca('boot', { jamaah: true }, { segar: 60000, global: true, onData: (d, c) => !c && terapBoot(d) }).catch(() => { }); });
     const up = () => document.body.classList.toggle('offline', !navigator.onLine); addEventListener('online', up); addEventListener('offline', up); up();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
     if (!API.hasToken()) return route();

@@ -52,6 +52,7 @@
 
   const API = {
     onAuth: null,
+    epoch: 0, // naik setiap pindah halaman; callback onData dari halaman sebelumnya diabaikan (kecuali opsi global:true)
     setSession(t, username) { token = t; who = username || ''; localStorage.setItem('rs_token', t); localStorage.setItem('rs_who', who); },
     hasToken() { return !!token; },
     clear() {
@@ -75,13 +76,14 @@
     async baca(action, data, opt) {
       opt = opt || {};
       const k = kunci(action, data), e = baca(k), segar = opt.segar === undefined ? 15000 : opt.segar;
-      if (e && opt.onData) opt.onData(e.d, true);
+      const ep = API.epoch, hidup = () => opt.global || ep === API.epoch;
+      if (e && opt.onData && hidup()) opt.onData(e.d, true);
       if (e && Date.now() - e.t < segar) return e.d;
       try {
         const d = await call(action, data);
         const lama = e && JSON.stringify(e.d);
         simpan(k, d);
-        if (opt.onData && (!e || lama !== JSON.stringify(d))) opt.onData(d, false);
+        if (opt.onData && hidup() && (!e || lama !== JSON.stringify(d))) opt.onData(d, false);
         return d;
       } catch (err) {
         if (e) { if (opt.onGalat) opt.onGalat(err); return e.d; } // offline: pakai data tersimpan

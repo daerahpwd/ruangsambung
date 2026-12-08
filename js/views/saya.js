@@ -1,6 +1,7 @@
 /* Saya: profil, tema, ganti PIN, pasang aplikasi, pengaturan (Super Admin), keluar */
 (function () {
   const { esc, ic } = App, C = window.RS_CONFIG;
+  const tl = (n, a, b) => '<span class="ti sm" style="--g1:' + a + ';--g2:' + b + '">' + ic(n, 18) + '</span>';
   App.views.saya = { render(ctx) {
     const el = ctx.el, u = App.state.user; App.title('Saya');
     function gambar() {
@@ -10,10 +11,10 @@
         (u.kelompok || u.desa ? '<div class="chip" style="margin-top:10px">' + esc(u.kelompok ? 'Kelompok ' + u.kelompok : 'Desa ' + u.desa) + '</div>' : '') + '</div>' +
         '<div class="card"><div class="label">Tampilan</div><div class="seg" id="tm" style="margin:0">' + [['light', 'Terang'], ['dark', 'Gelap'], ['system', 'Ikuti sistem']].map(x => '<button data-m="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div>' +
         '<div class="card"><div class="label">Akun</div><div class="list">' +
-        '<button class="row" id="gp" style="background:none;border:0;text-align:left;width:100%">' + ic('lock') + '<span class="grow"><b>Ganti PIN</b></span>' + ic('chevron', 18) + '</button>' +
-        (lepas ? '<button class="row" id="ps" style="background:none;border:0;text-align:left;width:100%">' + ic('download') + '<span class="grow"><b>Pasang aplikasi</b><div class="muted" style="font-size:12px">Tambahkan ke layar utama</div></span>' + ic('chevron', 18) + '</button>' : '') +
-        (App.isSuper() ? '<a class="row" href="#/pengaturan">' + ic('gear') + '<span class="grow"><b>Pengaturan</b><div class="muted" style="font-size:12px">Pengguna, referensi, template WA, AI</div></span>' + ic('chevron', 18) + '</a>' : '') +
-        (App.isAdmin() ? '<a class="row" href="#/laporan">' + ic('chart') + '<span class="grow"><b>Laporan</b></span>' + ic('chevron', 18) + '</a>' : '') +
+        '<button class="row" id="gp" style="background:none;border:0;text-align:left;width:100%">' + tl('lock', '#14B8A6', '#0F766E') + '<span class="grow"><b>Ganti PIN</b></span>' + ic('chevron', 18) + '</button>' +
+        (lepas ? '<button class="row" id="ps" style="background:none;border:0;text-align:left;width:100%">' + tl('download', '#3B82F6', '#1D4ED8') + '<span class="grow"><b>Pasang aplikasi</b><div class="muted" style="font-size:12px">Tambahkan ke layar utama</div></span>' + ic('chevron', 18) + '</button>' : '') +
+        (App.isSuper() ? '<a class="row" href="#/pengaturan">' + tl('gear', '#64748B', '#334155') + '<span class="grow"><b>Pengaturan</b><div class="muted" style="font-size:12px">Pengguna, referensi, template WA, AI</div></span>' + ic('chevron', 18) + '</a>' : '') +
+        (App.isAdmin() ? '<a class="row" href="#/laporan">' + tl('chart', '#EC4899', '#BE185D') + '<span class="grow"><b>Laporan</b></span>' + ic('chevron', 18) + '</a>' : '') +
         '</div></div><div class="card" style="font-size:12px"><div class="label">Tentang</div>' + esc(C.APP_NAME) + ' v' + esc(C.VERSION) + '<br><span class="muted">Pendataan jamaah &amp; absensi Daerah Purwodadi</span></div>' +
         '<button class="btn danger blk" id="kl">Keluar</button>';
       el.querySelector('#tm').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { App.setTema(b.dataset.m); gambar(); } };

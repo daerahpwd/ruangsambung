@@ -1,49 +1,64 @@
-/* Beranda: ringkasan kehadiran, data jamaah, data generus, kegiatan mendatang (mengikuti desain Stitch) */
+/* Beranda (v1.2): header sapaan, kartu kehadiran bercincin, Menu Utama (ikon sesuai peran), kegiatan mendatang bergulir, kartu jamaah/guru/generus */
 (function () {
-  const { esc, ic, tgl } = App, HARI = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'], BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const { esc, ic, tgl } = App, BLN = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
   const bar = ps => { const t = ps.reduce((a, p) => a + p.v, 0) || 1; return '<div class="bar">' + ps.map(p => '<i style="width:' + (p.v * 100 / t) + '%;background:' + p.c + '"></i>').join('') + '</div>'; };
-  const bulanLabel = b => { const m = /^(\d{4})-(\d{2})$/.exec(b || ''); return m ? ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][+m[2] - 1] + ' ' + m[1] : ''; };
+  const sapa = () => { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam'; };
+  const GRAD = { Daerah: ['#14233F', '#1F4F5F'], Desa: ['#0F766E', '#14B8A6'], Kelompok: ['#6D28D9', '#8B5CF6'] };
+  const ring = p => '<div class="ringw"><svg width="100%" height="100%" viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="9"/><circle cx="40" cy="40" r="33" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (2 * Math.PI * 33 * Math.min(100, p) / 100).toFixed(1) + ' 999" transform="rotate(-90 40 40)"/></svg><b>' + p + '%</b></div>';
 
   App.views.beranda = { render(ctx) {
-    const el = ctx.el, u = App.state.user, adm = App.isAdmin();
+    const el = ctx.el, u = App.state.user, adm = App.isAdmin(), sup = App.isSuper();
     let f = { desa: '', kelompok: '', bulan: '' }, d = App.state.beranda || null;
     App.title('Beranda');
 
-    function profil() {
-      const n = new Date();
-      return '<div class="card" style="background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0"><div class="row">' +
-        '<div class="tile" style="width:52px;height:52px;background:rgba(255,255,255,.14);color:#fff;font-size:18px">' + esc(App.inisial(u.nama)) + '</div>' +
-        '<div class="grow"><div style="font-size:18px;font-weight:700">' + esc(u.nama) + '</div><div style="font-size:12px;opacity:.75">' + esc(App.peran[u.role]) + (u.kelompok ? ' · ' + esc(u.kelompok) : u.desa ? ' · Desa ' + esc(u.desa) : '') + '</div></div>' +
-        '<div style="text-align:right"><div style="font-size:10px;letter-spacing:.1em;color:#9fe3d4;font-weight:700">' + HARI[n.getDay()] + '</div><div style="font-size:28px;font-weight:800;line-height:1">' + n.getDate() + '</div><div style="font-size:11px;opacity:.75">' + BLN[n.getMonth()] + ' ' + n.getFullYear() + '</div></div></div></div>';
+    function header() {
+      const gelap = document.documentElement.dataset.mode === 'dark', wil = u.kelompok ? 'Kelompok ' + u.kelompok : u.desa ? 'Desa ' + u.desa : 'Seluruh daerah';
+      return '<div class="bh"><div class="av">' + esc(App.inisial(u.nama)) + '</div><div class="g"><b>' + sapa() + ', ' + esc((u.nama || '').split(' ')[0]) + '</b><small>' + esc(App.peran[u.role] || u.role) + ' · ' + esc(wil) + '</small></div>' +
+        '<button class="tm" id="bhTema" aria-label="Ganti tema">' + ic(gelap ? 'sun' : 'moon', 19) + '</button></div>';
     }
     function filter() {
       const lv = App.lv(), ds = (App.state.ref.desa || []);
       if (adm && lv === 'daerah') {
         const kl = f.desa ? (ds.filter(x => x.nama === f.desa)[0] || { kelompok: [] }).kelompok : ds.reduce((a, x) => a.concat(x.kelompok), []);
-        return '<div class="row" style="margin-bottom:12px"><select class="input" id="fd" style="height:38px"><option value="">Semua desa</option>' + ds.map(x => '<option' + (x.nama === f.desa ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select>' +
-          '<select class="input" id="fk" style="height:38px"><option value="">Semua kelompok</option>' + kl.map(x => '<option' + (x.nama === f.kelompok ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select></div>';
+        return '<div class="fr" style="margin-top:6px"><select class="input" id="fd" style="height:42px"><option value="">Semua desa</option>' + ds.map(x => '<option' + (x.nama === f.desa ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select>' +
+          '<select class="input" id="fk" style="height:42px"><option value="">Semua kelompok</option>' + kl.map(x => '<option' + (x.nama === f.kelompok ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select></div>';
       }
       if (adm && lv === 'desa') {
         const kl = (ds.filter(x => x.nama === u.desa)[0] || { kelompok: [] }).kelompok;
-        return '<div class="row" style="margin-bottom:12px"><span class="chip">' + ic('lock', 14) + ' Desa ' + esc(u.desa) + '</span><select class="input" id="fk" style="height:38px"><option value="">Semua kelompok</option>' + kl.map(x => '<option' + (x.nama === f.kelompok ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select></div>';
+        return '<div class="fr" style="margin-top:6px"><span class="chip" style="height:42px;padding:0 14px">' + ic('lock', 14) + ' Desa ' + esc(u.desa) + '</span><select class="input" id="fk" style="height:42px"><option value="">Semua kelompok</option>' + kl.map(x => '<option' + (x.nama === f.kelompok ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select></div>';
       }
-      const lock = u.kelompok ? 'Kelompok ' + u.kelompok : u.desa ? 'Desa ' + u.desa : '';
-      return lock ? '<div class="row" style="margin-bottom:12px"><span class="chip">' + ic('lock', 14) + ' ' + esc(lock) + '</span></div>' : '';
+      return '';
     }
-    function kehadiran() {
+    function hero() {
       const k = d.kehadiran, t = k.hadir + k.izin + k.sakit + k.alfa;
-      return '<div class="card"><div class="row between"><div class="label">Ringkasan Kehadiran</div><input type="month" class="chip" id="bl" value="' + esc(d.bulan) + '" style="border:0"></div>' +
-        '<div class="big">' + k.persen + '<small> %</small></div><div class="muted" style="margin:6px 0 12px">Rata-rata · ' + k.acara + ' acara · ' + k.hadir + ' hadir</div>' +
-        bar([{ v: k.hadir, c: 'var(--hadir)' }, { v: k.izin, c: 'var(--izin)' }, { v: k.sakit, c: 'var(--sakit)' }, { v: k.alfa, c: 'var(--alfa)' }].map(p => t ? p : { v: 0, c: p.c })) +
-        '<div class="row" style="margin:12px 0;justify-content:space-between">' + [['Hadir', k.hadir, 'hadir'], ['Izin', k.izin, 'izin'], ['Sakit', k.sakit, 'sakit'], ['Alfa', k.alfa, 'alfa']].map(x => '<div><span class="dot" style="background:var(--' + x[2] + ')"></span><span class="muted">' + x[0] + '</span><div style="font-weight:700;font-size:16px">' + x[1] + '</div></div>').join('') + '</div>' +
-        (k.terakhir ? '<a href="#/kegiatan/' + esc(k.terakhir.id) + '" class="row" style="background:var(--alt);border-radius:12px;padding:10px 12px;font-weight:600"><span class="dot" style="background:var(--teal)"></span><span class="grow">Terakhir: ' + esc(k.terakhir.nama) + '</span><span class="muted" style="font-size:12px">' + esc(tgl(k.terakhir.tanggal)) + ' · ' + k.terakhir.hadir + ' hadir</span></a>' : '<div class="muted" style="font-size:12px">Belum ada absensi bulan ini.</div>') + '</div>';
+      return '<div class="hero"><div class="hr">' + ring(k.persen) + '<div class="ht"><div class="row between"><small>Kehadiran</small><input type="month" class="mo" id="bl" value="' + esc(d.bulan) + '" aria-label="Bulan"></div>' +
+        '<div class="tt">' + k.acara + ' acara · <i>' + k.hadir + ' hadir</i></div>' + bar(t ? [{ v: k.hadir, c: '#22C55E' }, { v: k.izin, c: '#8FA0EA' }, { v: k.sakit, c: '#F0BE5E' }, { v: k.alfa, c: '#F09A9A' }] : []) + '</div></div>' +
+        '<div class="lg4">' + [['Hadir', k.hadir, '#22C55E'], ['Izin', k.izin, '#8FA0EA'], ['Sakit', k.sakit, '#F0BE5E'], ['Alfa', k.alfa, '#F09A9A']].map(x => '<div><span class="dot" style="background:' + x[2] + '"></span>' + x[0] + '<b>' + x[1] + '</b></div>').join('') + '</div>' +
+        (k.terakhir ? '<a class="ter" href="#/kegiatan/' + esc(k.terakhir.id) + '"><span class="dot" style="background:#22C55E"></span><span class="grow">Terakhir: ' + esc(k.terakhir.nama) + '</span><span style="opacity:.8">' + esc(tgl(k.terakhir.tanggal)) + ' · ' + k.terakhir.hadir + ' hadir</span></a>' : '<div class="ter" style="opacity:.8">Belum ada absensi bulan ini.</div>') +
+        '<button class="cta" data-go="' + (adm ? '#/laporan' : '#/kegiatan') + '">' + (adm ? 'Lihat Laporan' : 'Lihat Kegiatan') + '<span>' + ic('arrow', 17) + '</span></button></div>';
+    }
+    function menu() {
+      const T = adm ? [['Kegiatan', 'calendar', '#3B82F6', '#1D4ED8', '#/kegiatan'], ['Buat Kegiatan', 'plus', '#8B5CF6', '#6D28D9', '#/kegiatan/baru'], ['Data Jamaah', 'users', '#14B8A6', '#0F766E', '#/data'], ['Impor Excel', 'upload', '#F59E0B', '#D97706', '#/data/impor'],
+        ['Laporan', 'chart', '#EC4899', '#BE185D', '#/laporan'], ['Keaktifan', 'act', '#22C55E', '#15803D', '#/laporan/aktif'], ['Bagikan WA', 'share', '#10B981', '#047857', 'wa'], ['Lainnya', 'grid', '#64748B', '#334155', 'more']]
+        : [['Kegiatan', 'calendar', '#3B82F6', '#1D4ED8', '#/kegiatan'], ['Bagikan WA', 'share', '#10B981', '#047857', 'wa'], ['Asisten AI', 'sparkles', '#8B5CF6', '#6D28D9', '#/asisten'], ['Lainnya', 'grid', '#64748B', '#334155', 'more']];
+      return '<h3 class="sec">Menu Utama</h3><div class="mn">' + T.map(t => { const isi = '<span class="ti" style="--g1:' + t[2] + ';--g2:' + t[3] + '">' + ic(t[1], 23) + '</span>' + t[0];
+        return t[4][0] === '#' ? '<a class="tl" href="' + t[4] + '">' + isi + '</a>' : '<button class="tl" data-m="' + t[4] + '">' + isi + '</button>'; }).join('') + '</div>';
+    }
+    function mendatang() {
+      return '<div class="sech"><h3 class="sec">Kegiatan Mendatang</h3><a href="#/kegiatan">Lihat Semua</a></div>' + (d.mendatang.length ? '<div class="kr">' + d.mendatang.map(k => {
+        const g = GRAD[k.tingkat] || GRAD.Daerah, m = /^\d{4}-(\d{2})-(\d{2})/.exec(k.tanggal) || [0, 1, 1];
+        return '<a class="kc" href="#/kegiatan/' + esc(k.id) + '" style="--c1:' + g[0] + ';--c2:' + g[1] + '"><b>' + esc(k.nama) + '</b><small>' + (+m[2]) + ' ' + BLN[+m[1] - 1] + (k.jam ? ' · ' + esc(k.jam) : '') + ' · ' + esc(k.secara) + '</small><span class="chip">' + esc(k.tingkat) + '</span>' + (k.kelompok && k.tingkat !== 'Kelompok' ? ' <span class="chip">' + esc(k.kelompok) + '</span>' : '') + '</a>'; }).join('') + '</div>'
+        : '<div class="card empty"><b>Belum ada kegiatan</b>' + (adm ? '<a class="btn pri sm" href="#/kegiatan/baru" style="margin-top:10px">Buat Kegiatan</a>' : '') + '</div>');
+    }
+    function stat() { // ringkas, hanya tampil di laptop (di HP datanya ada di kartu di bawah)
+      if (!adm) return '';
+      return '<div class="st"><div class="card"><small>Jamaah aktif</small><b>' + d.jamaah.total + '</b></div><div class="card"><small>Generus</small><b>' + d.generus.total + '</b></div><div class="card"><small>Guru</small><b>' + (d.guru ? d.guru.total : 0) + '</b></div><div class="card"><small>Lansia</small><b>' + d.jamaah.lansia + '</b></div></div>';
     }
     function jamaah() {
       const j = d.jamaah;
-      return '<div class="card"><div class="row between"><div class="label">Data Jamaah</div><span class="chip">Tanpa generus</span></div>' +
-        '<div class="row between"><div class="big">' + j.total + ' <small>jiwa</small></div><div class="row"><span class="chip teal">L ' + j.L + '</span><span class="chip soft">P ' + j.P + '</span></div></div>' +
-        '<div style="margin:12px 0">' + bar([{ v: j.L, c: 'var(--teal)' }, { v: j.P, c: 'var(--teal-soft)' }]) + '</div>' +
-        '<div class="row" style="background:var(--alt);border-radius:12px;padding:10px;text-align:center">' + [['Dewasa', j.dewasa], ['Duda & Janda', j.dudaJanda], ['Lansia', j.lansia]].map(x => '<div class="grow"><div class="muted" style="font-size:12px">' + x[0] + '</div><div style="font-weight:800;font-size:18px">' + x[1] + '</div></div>').join('') + '</div>' +
+      return '<div class="card"><div class="row between"><div class="label">Data Jamaah</div><span class="chip">Tanpa generus</span></div><div class="row between"><div class="big">' + j.total + ' <small>jiwa</small></div><div class="row"><span class="chip teal">L ' + j.L + '</span><span class="chip soft">P ' + j.P + '</span></div></div>' +
+        '<div style="margin:12px 0">' + bar([{ v: j.L, c: 'var(--teal)' }, { v: j.P, c: 'var(--teal-soft)' }]) + '</div><div class="row" style="background:var(--alt);border-radius:14px;padding:10px;text-align:center">' +
+        [['Dewasa', j.dewasa], ['Duda & Janda', j.dudaJanda], ['Lansia', j.lansia]].map(x => '<div class="grow"><div class="muted" style="font-size:12px">' + x[0] + '</div><div style="font-weight:800;font-size:18px">' + x[1] + '</div></div>').join('') + '</div>' +
         '<button class="btn blk" id="wl" style="margin-top:12px;justify-content:space-between;background:var(--teal-soft);border-color:transparent;color:var(--tx)"><span class="row" style="gap:8px">' + ic('share') + ' Bagikan data lansia</span><span class="muted">' + j.lansia + ' orang ›</span></button></div>';
     }
     function guru() {
@@ -58,25 +73,32 @@
       return '<div class="card"><div class="row between"><div class="label">Data Generus</div><span><b>' + g.total + '</b> Generus <span class="muted">[L ' + g.L + ' · P ' + g.P + ']</span></span></div><div class="list">' +
         g.grup.map(x => '<div><div class="tile">' + esc(x.kode) + '</div><div class="grow"><div class="row between"><b>' + esc(x.nama) + '</b><span>' + x.total + ' anak <span class="muted" style="font-size:11px">(L ' + x.L + ' · P ' + x.P + ')</span></span></div>' + bar([{ v: x.total, c: 'var(--teal)' }, { v: mx - x.total, c: 'transparent' }]) + '</div></div>').join('') + '</div></div>';
     }
-    function mendatang() {
-      return '<div class="card"><div class="row between"><div class="label">Kegiatan Mendatang</div><a href="#/kegiatan" style="color:var(--teal);font-weight:700">Lihat Semua ›</a></div>' +
-        (d.mendatang.length ? '<div class="list">' + d.mendatang.map(k => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(k.tanggal) || [0, 1, 1];
-          return '<a href="#/kegiatan/' + esc(k.id) + '"><div class="tile" style="width:48px;height:48px;flex-direction:column;line-height:1.1"><b style="font-size:18px">' + (+m[2]) + '</b><small style="font-size:9px">' + BLN[+m[1] - 1].toUpperCase() + '</small></div>' +
-            '<div class="grow"><b>' + esc(k.nama) + '</b><div class="row" style="margin-top:4px;gap:6px"><span class="chip soft">' + esc(k.tingkat) + '</span>' + (k.kelompok && k.tingkat !== 'Kelompok' ? '<span class="chip">' + esc(k.kelompok) + '</span>' : '') + '<span class="chip">' + esc(k.secara) + '</span><span class="muted" style="font-size:12px">' + (k.jam ? esc(k.jam) : '') + '</span></div></div></a>'; }).join('') + '</div>'
-          : '<div class="empty"><b>Belum ada kegiatan</b>' + (adm ? '<a class="btn pri sm" href="#/kegiatan/baru" style="margin-top:10px">Buat Kegiatan</a>' : '') + '</div>') + '</div>';
+    function lainnya() {
+      const R = [['Asisten AI', 'sparkles', '#/asisten'], ['Saya & Ganti PIN', 'user', '#/saya']].concat(adm ? [['Laporan', 'chart', '#/laporan']] : [])
+        .concat(sup ? [['Pengguna', 'users', '#/pengaturan/pengguna'], ['Template WA', 'share', '#/pengaturan/template'], ['Penyedia AI', 'gear', '#/pengaturan/ai'], ['Referensi', 'grid', '#/pengaturan/referensi'], ['Audit', 'act', '#/pengaturan/audit']] : []);
+      App.sheet('<h3 style="margin-bottom:8px">Lainnya</h3><div class="list">' + R.map(r => '<button class="row" data-go="' + r[2] + '" style="background:none;border:0;text-align:left;width:100%;padding:12px 0">' + ic(r[1]) + '<span class="grow"><b>' + r[0] + '</b></span>' + ic('chevron', 18) + '</button>').join('') + '</div>');
     }
     function tampil() {
-      if (!d) { el.innerHTML = profil() + App.skeleton(3); return; }
-      el.innerHTML = profil() + filter() + kehadiran() + (adm ? jamaah() + guru() + generus() : '') + mendatang();
-      const q = id => el.querySelector(id);
+      if (!d) { el.innerHTML = header() + '<div style="margin-top:-50px">' + App.skeleton(2) + '</div>'; wire(); return; }
+      el.innerHTML = header() + '<div class="row2">' + hero() + stat() + '</div>' + filter() + menu() + mendatang() +
+        (adm ? '<div class="cols" style="margin-top:6px">' + jamaah() + guru() + generus() + '</div>' : '');
+      wire();
+    }
+    function wire() {
+      const q = s => el.querySelector(s);
+      if (q('#bhTema')) q('#bhTema').onclick = () => { App.setTema(document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark'); tampil(); };
       if (q('#fd')) q('#fd').onchange = e => { f.desa = e.target.value; f.kelompok = ''; muat(); tampil(); };
       if (q('#fk')) q('#fk').onchange = e => { f.kelompok = e.target.value; muat(); };
       if (q('#bl')) q('#bl').onchange = e => { f.bulan = e.target.value; muat(); };
       if (q('#wl')) q('#wl').onclick = async () => { try { const r = await API.call('wa.build', { kode: 'data_lansia', desa: f.desa, kelompok: f.kelompok }); window.open(r.url, '_blank') || (location.href = r.url); } catch (x) { App.galat(x); } };
     }
+    el.onclick = async e => {
+      const t = e.target.closest('[data-m]'); if (!t) return;
+      if (t.dataset.m === 'more') return lainnya();
+      if (t.dataset.m === 'wa') { const k = d && d.mendatang[0]; if (!k) return App.toast('Belum ada kegiatan mendatang untuk dibagikan', 'warn'); await App.muat('wa'); App.views.wa.bagikan(k.id); }
+    };
     function muat() { API.baca('dash.beranda', f, { segar: 20000, onData: x => { d = x; tampil(); }, onGalat: App.galat }).catch(App.galat); }
-    tampil();
-    muat();
+    tampil(); muat();
     return App.on('boot', () => { if (!f.desa && !f.kelompok && !f.bulan && App.state.beranda) { d = App.state.beranda; tampil(); } });
   } };
 })();

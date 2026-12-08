@@ -23,7 +23,7 @@
       const h = hariIni();
       ls.innerHTML = data.length ? data.map(k => {
         const belum = k.status !== 'Batal' && k.dicek === 0 && k.tanggal <= h;
-        return '<div class="card" style="padding:12px"><div class="row" data-go="#/kegiatan/' + esc(k.id) + '" style="cursor:pointer">' + tile(k.tanggal) +
+        return '<div class="card kg" style="padding:12px;--kc:' + ({ Daerah: '#1F4F5F', Desa: '#0F9D83', Kelompok: '#8B5CF6' }[k.tingkat] || '#0F9D83') + '"><div class="row" data-go="#/kegiatan/' + esc(k.id) + '" style="cursor:pointer">' + tile(k.tanggal) +
           '<div class="grow"><b style="font-size:15px">' + esc(k.nama) + '</b><div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap"><span class="chip soft">' + esc(wilayah(k)) + '</span>' + (k.kelompok && k.tingkat !== 'Kelompok' ? '<span class="chip">Dicatat: ' + esc(k.kelompok) + '</span>' : '') + '<span class="chip">' + esc(k.secara) + '</span>' + (k.status === 'Batal' ? '<span class="pill p-alfa">Batal</span>' : '') + '</div>' +
           '<div class="muted" style="font-size:12px">' + (k.tempat ? esc(k.tempat) + ' · ' : '') + esc(jam(k)) + '</div></div></div>' +
           '<div class="row between" style="margin-top:10px"><div class="grow">' + (k.peserta ? '<div class="muted" style="font-size:12px;margin-bottom:4px">' + (belum ? '<span class="pill p-sakit">Belum diabsen</span> ' : '') + 'Absensi ' + k.dicek + '/' + k.peserta + '</div><div class="bar" style="width:70%"><i style="width:' + Math.min(100, k.dicek * 100 / k.peserta) + '%;background:var(--teal)"></i></div>' : '<span class="muted" style="font-size:12px">Belum ada peserta sesuai kriteria</span>') + '</div>' +

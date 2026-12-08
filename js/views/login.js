@@ -1,27 +1,36 @@
-/* Halaman Login: username + PIN */
+/* Login (v1.2): kartu bergaya kaca, ikon di isian, tampil/sembunyi PIN, "Ingat saya" = hanya mengingat USERNAME (PIN tidak pernah disimpan) */
 (function () {
-  const { esc, ic } = App;
+  const { esc, ic } = App, KU = 'rs_user';
   App.views.login = { render(ctx) {
-    App.title('Masuk');
-    ctx.el.innerHTML = '<div class="card" style="padding:24px 22px">' +
-      '<div style="text-align:center;margin-bottom:18px"><img class="logo-l" src="icons/logo-hijau.png" alt="Purwodadi Ruang Sambung" style="width:176px;height:auto;margin:0 auto">' +
-      '<img class="logo-d" src="icons/logo-mint.png" alt="" style="width:176px;height:auto;margin:0 auto"><div class="muted" style="font-size:13px;margin-top:10px">Data Jamaah &amp; Absensi Daerah Purwodadi</div></div>' +
-      '<form id="f" autocomplete="on">' +
-      '<div class="field"><label for="u">Username</label><input class="input" id="u" name="username" autocomplete="username" autocapitalize="none" required></div>' +
-      '<div class="field"><label for="p">PIN</label><input class="input" id="p" name="password" type="password" inputmode="numeric" autocomplete="current-password" required></div>' +
-      '<div class="err" id="e" role="alert" hidden></div>' +
-      '<button class="btn pri blk" id="b" style="margin-top:8px">Masuk</button></form>' +
-      '<p class="muted" style="text-align:center;font-size:12px;margin:14px 0 0">Lupa PIN? Hubungi Admin Daerah</p></div>';
-    const f = ctx.el.querySelector('#f'), b = f.querySelector('#b'), e = f.querySelector('#e');
+    App.title('Masuk'); let saved = ''; try { saved = localStorage.getItem(KU) || ''; } catch (e) { }
+    const gelap = () => document.documentElement.dataset.mode === 'dark';
+    ctx.el.innerHTML = '<div class="lgp"><button type="button" class="lgt" id="lt" aria-label="Ganti tema"></button>' +
+      '<div class="gl"><img class="logo-l" src="icons/logo-hijau.png" alt="Purwodadi Ruang Sambung"><img class="logo-d" src="icons/logo-mint.png" alt=""></div>' +
+      '<h1>Selamat Datang</h1><p class="sb">Masuk untuk melanjutkan</p>' +
+      '<form id="f" autocomplete="on" novalidate>' +
+      '<div class="fi">' + ic('user') + '<input class="input" id="u" name="username" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Username"></div>' +
+      '<div class="fi">' + ic('lock') + '<input class="input" id="p" name="password" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password" aria-label="PIN" style="padding-right:50px"><button type="button" class="eye" id="ey" aria-label="Tampilkan PIN">' + ic('eye', 19) + '</button></div>' +
+      '<div class="rw2"><label><input type="checkbox" id="rm"' + (saved ? ' checked' : '') + '> Ingat saya</label><button type="button" id="lp">Lupa PIN?</button></div>' +
+      '<div class="err" id="e" role="alert" hidden style="margin:-6px 0 10px"></div>' +
+      '<button class="lgb" id="b">Masuk<span>' + ic('arrow', 18) + '</span></button></form>' +
+      '<p class="lgf">DAERAH PURWODADI · RUANG SAMBUNG</p></div>';
+    const q = s => ctx.el.querySelector(s), f = q('#f'), b = q('#b'), e = q('#e'), u = q('#u'), p = q('#p');
+    u.value = saved;
+    const ikonTema = () => { q('#lt').innerHTML = ic(gelap() ? 'sun' : 'moon', 18); };
+    ikonTema(); q('#lt').onclick = () => { App.setTema(gelap() ? 'light' : 'dark'); ikonTema(); };
+    q('#ey').onclick = () => { const t = p.type === 'password'; p.type = t ? 'text' : 'password'; q('#ey').innerHTML = ic(t ? 'eyeoff' : 'eye', 19); q('#ey').setAttribute('aria-label', t ? 'Sembunyikan PIN' : 'Tampilkan PIN'); };
+    q('#lp').onclick = () => App.sheet('<h3 style="margin-bottom:6px">Lupa PIN?</h3><p class="muted" style="margin-top:0">Hubungi <b>Admin Daerah</b> untuk mengatur ulang PIN Anda. Setelah itu Anda akan diberi PIN baru yang bisa diganti di menu Saya.</p><button class="btn pri blk" data-tutup>Mengerti</button>');
     f.onsubmit = async ev => {
-      ev.preventDefault(); e.hidden = true; b.disabled = true; b.textContent = 'Memeriksa…';
+      ev.preventDefault(); e.hidden = true;
+      if (!u.value.trim() || !p.value) { e.textContent = 'Username dan PIN wajib diisi.'; e.hidden = false; return; }
+      b.disabled = true; b.firstChild.nodeValue = 'Memeriksa… ';
       try {
-        const r = await API.call('auth.login', { username: f.u.value, pin: f.p.value }, { tulis: true });
-        App.masuk(r.token, r.user);
-        await App.boot();
+        const r = await API.call('auth.login', { username: u.value, pin: p.value }, { tulis: true });
+        try { q('#rm').checked ? localStorage.setItem(KU, u.value.trim().toLowerCase()) : localStorage.removeItem(KU); } catch (x) { }
+        App.masuk(r.token, r.user); await App.boot();
         App.toast('Selamat datang, ' + r.user.nama, 'ok'); App.go('#/beranda');
-      } catch (x) { e.textContent = x.message; e.hidden = false; b.disabled = false; b.textContent = 'Masuk'; f.p.select(); }
+      } catch (x) { e.textContent = x.message; e.hidden = false; b.disabled = false; b.firstChild.nodeValue = 'Masuk'; p.value = ''; p.focus(); }
     };
-    setTimeout(() => f.u.focus(), 50);
+    setTimeout(() => (saved ? p : u).focus(), 60);
   } };
 })();
