@@ -1,5 +1,5 @@
 /* Service worker Ruang Sambung — cangkang aplikasi tersedia offline; panggilan ke server tidak pernah di-cache. */
-const V = 'rs-v1.2.0';
+const V = 'rs-v1.2.1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/config.js', 'js/api.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/logo-simbol-putih.png', 'icons/robot-ai.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => { }).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

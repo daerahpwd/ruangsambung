@@ -10,6 +10,39 @@
   const wilayah = k => k.tingkat + (k.wilayah ? ' ' + k.wilayah : '');
   const segarkan = () => App.boot().catch(() => { });
 
+  // v1.2.1 — hapus = pindah ke Tempat Sampah (bisa dipulihkan). Hanya untuk kegiatan yang sudah dibatalkan.
+  function konfirmHapus(id, nama, sesudah) {
+    const s = App.sheet('<h3 style="margin-bottom:6px">Hapus kegiatan?</h3><p class="muted" style="margin-top:0"><b>' + esc(nama) + '</b> dipindahkan ke <b>Tempat Sampah</b>: hilang dari daftar dan laporan. Data absensinya tetap tersimpan, dan kegiatan bisa dipulihkan dari Kegiatan → Tempat Sampah.</p><div class="row"><button class="btn grow" data-tutup>Batal</button><button class="btn danger grow" id="ya">Ya, hapus</button></div>');
+    s.querySelector('#ya').onclick = async ev => {
+      ev.target.disabled = true;
+      try { await API.tulis('kegiatan.hapus', { id: id }, INV); App.sheetTutup(); App.toast('Dipindahkan ke Tempat Sampah', 'ok'); sesudah(); segarkan(); }
+      catch (x) { ev.target.disabled = false; App.galat(x); }
+    };
+  }
+  function konfirmBersihkan(sesudah) {
+    const s = App.sheet('<h3 style="margin-bottom:6px">Bersihkan kegiatan yang dibatalkan?</h3><p class="muted" style="margin-top:0">Semua kegiatan yang sudah dibatalkan dalam lingkup Anda (bukan hanya yang tampil di sini) dipindahkan ke <b>Tempat Sampah</b>. Kegiatan yang masih aktif tidak tersentuh, dan semuanya bisa dipulihkan.</p><div class="row"><button class="btn grow" data-tutup>Batal</button><button class="btn danger grow" id="ya">Ya, bersihkan</button></div>');
+    s.querySelector('#ya').onclick = async ev => {
+      ev.target.disabled = true;
+      try { const r = await API.tulis('kegiatan.bersihkan', {}, INV); App.sheetTutup(); App.toast(r.jumlah + ' kegiatan dipindahkan ke Tempat Sampah', 'ok'); sesudah(); segarkan(); }
+      catch (x) { ev.target.disabled = false; App.galat(x); }
+    };
+  }
+  async function sampah(el) {
+    App.title('Tempat Sampah Kegiatan');
+    el.innerHTML = '<a href="#/kegiatan" class="row muted" style="margin-bottom:8px">' + ic('back') + ' Kegiatan</a><h1 style="font-size:20px;margin-bottom:4px">Tempat Sampah</h1><p class="muted" style="margin-top:0">Kegiatan yang dihapus. Tidak ikut daftar dan laporan. Pulihkan bila salah hapus (kembali sebagai kegiatan yang dibatalkan).</p><div id="sm">' + App.skeleton(2) + '</div>';
+    const sm = el.querySelector('#sm');
+    async function muat() {
+      let r; try { r = await API.call('kegiatan.sampah', {}); } catch (e) { sm.innerHTML = ''; App.galat(e); return; }
+      sm.innerHTML = r.rows.length ? r.rows.map(k => '<div class="card" style="padding:12px"><div class="row">' + tile(k.tanggal) + '<div class="grow"><b>' + esc(k.nama) + '</b><div class="muted" style="font-size:12px">' + esc(wilayah(k)) + ' · ' + esc(k.secara) + '</div></div><button class="btn sm" data-p="' + esc(k.id) + '">' + ic('undo', 16) + ' Pulihkan</button></div></div>').join('')
+        : '<div class="empty"><b>Tempat Sampah kosong</b>Belum ada kegiatan yang dihapus.</div>';
+    }
+    sm.onclick = async e => {
+      const b = e.target.closest('[data-p]'); if (!b) return; b.disabled = true;
+      try { await API.tulis('kegiatan.pulihkan', { id: b.dataset.p }, INV); App.toast('Kegiatan dipulihkan', 'ok'); segarkan(); muat(); } catch (x) { b.disabled = false; App.galat(x); }
+    };
+    muat();
+  }
+
   // ================= DAFTAR =================
   function daftar(el) {
     App.title('Kegiatan');
@@ -27,13 +60,18 @@
           '<div class="grow"><b style="font-size:15px">' + esc(k.nama) + '</b><div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap"><span class="chip soft">' + esc(wilayah(k)) + '</span>' + (k.kelompok && k.tingkat !== 'Kelompok' ? '<span class="chip">Dicatat: ' + esc(k.kelompok) + '</span>' : '') + '<span class="chip">' + esc(k.secara) + '</span>' + (k.status === 'Batal' ? '<span class="pill p-alfa">Batal</span>' : '') + '</div>' +
           '<div class="muted" style="font-size:12px">' + (k.tempat ? esc(k.tempat) + ' · ' : '') + esc(jam(k)) + '</div></div></div>' +
           '<div class="row between" style="margin-top:10px"><div class="grow">' + (k.peserta ? '<div class="muted" style="font-size:12px;margin-bottom:4px">' + (belum ? '<span class="pill p-sakit">Belum diabsen</span> ' : '') + 'Absensi ' + k.dicek + '/' + k.peserta + '</div><div class="bar" style="width:70%"><i style="width:' + Math.min(100, k.dicek * 100 / k.peserta) + '%;background:var(--teal)"></i></div>' : '<span class="muted" style="font-size:12px">Belum ada peserta sesuai kriteria</span>') + '</div>' +
-          '<div class="row"><button class="btn sm" data-wa="' + esc(k.id) + '" aria-label="Bagikan ke WhatsApp" style="color:#25D366">' + ic('share', 16) + '</button>' + (k.status !== 'Batal' ? '<button class="btn sm pri" data-ab="' + esc(k.id) + '">' + ic('check', 16) + ' Absen</button>' : '') + '</div></div></div>';
+          '<div class="row"><button class="btn sm" data-wa="' + esc(k.id) + '" aria-label="Bagikan ke WhatsApp" style="color:#25D366">' + ic('share', 16) + '</button>' + (k.status !== 'Batal' ? '<button class="btn sm pri" data-ab="' + esc(k.id) + '">' + ic('check', 16) + ' Absen</button>' : '') + (k.status === 'Batal' && k.kelola ? '<button class="btn sm danger" data-hp="' + esc(k.id) + '" aria-label="Hapus kegiatan">' + ic('trash', 16) + ' Hapus</button>' : '') + '</div></div></div>';
       }).join('') : '<div class="empty"><b>Belum ada kegiatan</b>' + (App.isAdmin() ? '<a class="btn pri sm" href="#/kegiatan/baru" style="margin-top:10px">Buat Kegiatan</a>' : '') + '</div>';
+      const nb = data.filter(k => k.status === 'Batal' && k.kelola).length;
+      if (nb) ls.insertAdjacentHTML('afterbegin', '<div class="card row between" style="padding:10px 12px;border-left:4px solid var(--muted,#94A3B8)"><span style="font-size:13px"><b>' + nb + '</b> kegiatan dibatalkan di daftar ini</span><button class="btn sm danger" id="bs">' + ic('trash', 16) + ' Bersihkan</button></div>');
+      if (App.isAdmin()) ls.insertAdjacentHTML('beforeend', '<div style="text-align:center;margin:12px 0"><a class="btn sm" href="#/kegiatan/sampah">' + ic('trash', 16) + ' Tempat Sampah</a></div>');
     }
     function muat() { API.baca('kegiatan.list', { tab: tab, tingkat: tingkat }, { segar: 15000, onData: x => { data = x; gambar(); }, onGalat: App.galat }).catch(e => { App.galat(e); data = data || []; gambar(); }); }
     el.onclick = async e => {
-      const t = e.target.closest('[data-t]'), w = e.target.closest('[data-wa]'), a = e.target.closest('[data-ab]');
-      if (t) { tab = t.dataset.t; sessionStorage.setItem('rs_ktab', tab); data = null; gambar(); muat(); }
+      const t = e.target.closest('[data-t]'), w = e.target.closest('[data-wa]'), a = e.target.closest('[data-ab]'), h = e.target.closest('[data-hp]'), bs = e.target.closest('#bs');
+      if (h) { const k = (data || []).find(x => x.id === h.dataset.hp); konfirmHapus(h.dataset.hp, k ? k.nama : 'Kegiatan ini', () => { data = null; gambar(); muat(); }); }
+      else if (bs) konfirmBersihkan(() => { data = null; gambar(); muat(); });
+      else if (t) { tab = t.dataset.t; sessionStorage.setItem('rs_ktab', tab); data = null; gambar(); muat(); }
       else if (w) { await App.muat('wa'); App.views.wa.bagikan(w.dataset.wa); }
       else if (a) App.go('#/absen/' + a.dataset.ab);
     };
@@ -58,11 +96,12 @@
         '<div class="seg"><button data-tab="ringkasan" class="' + (tab === 'ringkasan' ? 'on' : '') + '">Ringkasan</button><button data-tab="peserta" class="' + (tab === 'peserta' ? 'on' : '') + '">Peserta (' + (k.daftar || []).length + ')</button></div>' +
         (tab === 'peserta' ? '<input class="input" id="cr" placeholder="Cari nama" value="' + esc(cari) + '" style="margin-bottom:8px"><div class="card" style="padding:4px 16px"><div class="list">' + (daftar.length ? daftar.map(j => '<div><div class="grow"><b>' + esc(j.nama) + '</b><div class="muted" style="font-size:12px">' + esc(j.kelompok) + ' · ' + esc(j.jenjang) + '</div></div><span class="pill ' + (PILL[j.status] || 'p-belum') + '">' + (j.status || 'Belum') + '</span></div>').join('') : '<div class="empty">Tidak ada peserta</div>') + '</div></div>'
           : '<div class="card muted" style="font-size:13px">Peserta: ' + esc(k.jenjang ? k.jenjang.split(',').join(', ') : 'Semua jenjang') + (k.guru ? ' · guru ' + esc(k.guru.split(',').join(', ')) : '') + (k.jk === 'L' ? ' (laki-laki)' : k.jk === 'P' ? ' (perempuan)' : '') + '.</div>') +
-        '<div class="sticky-bar">' + (batal ? '' : '<a class="btn pri grow" href="#/absen/' + esc(k.id) + '">' + ic('check') + ' ' + (tot ? 'Ubah Absen' : 'Mulai Absen') + '</a>') + '<button class="btn wa grow" id="wa">' + ic('share') + ' Bagikan WA</button>' + (k.kelola && !batal ? '<button class="btn" id="mn" aria-label="Menu">' + ic('more') + '</button>' : '') + '</div>';
+        '<div class="sticky-bar">' + (batal ? '' : '<a class="btn pri grow" href="#/absen/' + esc(k.id) + '">' + ic('check') + ' ' + (tot ? 'Ubah Absen' : 'Mulai Absen') + '</a>') + '<button class="btn wa grow" id="wa">' + ic('share') + ' Bagikan WA</button>' + (k.kelola && !batal ? '<button class="btn" id="mn" aria-label="Menu">' + ic('more') + '</button>' : '') + (k.kelola && batal ? '<button class="btn danger" id="hp" aria-label="Hapus kegiatan">' + ic('trash') + ' Hapus</button>' : '') + '</div>';
       const q = s => d.querySelector(s);
       d.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; gambar(); });
       if (q('#cr')) { q('#cr').oninput = e => { cari = e.target.value; const p = e.target.selectionStart; gambar(); const n = q('#cr'); n.focus(); n.setSelectionRange(p, p); }; }
       q('#wa').onclick = async () => { await App.muat('wa'); App.views.wa.bagikan(id, tot ? 'rekap_absensi' : 'info_kegiatan'); };
+      if (q('#hp')) q('#hp').onclick = () => konfirmHapus(id, k.nama, () => App.go('#/kegiatan'));
       if (q('#mn')) q('#mn').onclick = () => { const s = App.sheet('<a class="btn blk" href="#/kegiatan/ubah/' + esc(id) + '" style="margin-bottom:8px">Ubah kegiatan</a><button class="btn danger blk" id="bt">Batalkan kegiatan</button>'); s.querySelector('#bt').onclick = () => batalkan(id, false); };
     }
     async function batalkan(kid, paksa) {
@@ -139,6 +178,7 @@
     const p = ctx.params, el = ctx.el;
     if (!p.length) return daftar(el);
     if (p[0] === 'baru' || p[0] === 'ubah') { if (!App.isAdmin()) return App.go('#/kegiatan'); return form(el, p[0] === 'ubah' ? p[1] : null); }
+    if (p[0] === 'sampah') { if (!App.isAdmin()) return App.go('#/kegiatan'); return sampah(el); }
     return detail(el, p[0]);
   } };
 })();
