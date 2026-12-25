@@ -9,6 +9,7 @@
   App.$ = $;
   App.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const IC = {
+    badge: '<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>',
     trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>', undo: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     act: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -95,7 +96,7 @@
     // v1.2: Asisten tidak lagi jadi tab. Tombol robot di tengah (HP) / kanan bawah (laptop) membuka Asisten untuk semua peran.
     // HP: menu bawah = Beranda, Kegiatan, [robot], Data (admin), Saya. Laptop: sidebar menambah Laporan (admin) & Pengaturan (Admin Daerah); mudah ditambah menu baru.
     const hp = [['beranda', 'Beranda', 'home'], ['kegiatan', 'Kegiatan', 'calendar'], adm && ['data', 'Data', 'users'], ['saya', 'Saya', 'user']].filter(Boolean);
-    const dsk = [adm && ['laporan', 'Laporan', 'chart'], App.isSuper() && ['pengaturan', 'Pengaturan', 'gear']].filter(Boolean);
+    const dsk = [['dapukan', 'Dapukan', 'badge'], adm && ['laporan', 'Laporan', 'chart'], App.isSuper() && ['pengaturan', 'Pengaturan', 'gear']].filter(Boolean);
     const tengah = Math.ceil(hp.length / 2), tautan = (x, c) => '<a class="' + (c || '') + '" href="#/' + x[0] + '" data-k="' + x[0] + '">' + App.ic(x[2]) + '<span>' + x[1] + '</span></a>';
     $('#nav').innerHTML = '<div class="navbrand"><img src="icons/logo-putih.png" alt="Ruang Sambung"></div>' + hp.map((x, i) => (i === tengah ? '<span class="gap"></span>' : '') + tautan(x)).join('') + dsk.map(x => tautan(x, 'dsk')).join('');
     document.body.dataset.fab = '1';
@@ -172,7 +173,7 @@
   App.prefetch = function () {
     const idle = window.requestIdleCallback || (f => setTimeout(f, 600)), adm = App.isAdmin();
     idle(async function () {
-      for (const n of ['kegiatan', 'saya', 'asisten'].concat(adm ? ['data', 'laporan', 'absen'] : ['absen'])) { try { await muatView(n); } catch (e) { } await new Promise(r => setTimeout(r, 120)); }
+      for (const n of ['kegiatan', 'saya', 'asisten', 'dapukan'].concat(adm ? ['data', 'laporan', 'absen'] : ['absen'])) { try { await muatView(n); } catch (e) { } await new Promise(r => setTimeout(r, 120)); }
       const tab = sessionStorage.getItem('rs_ktab') || 'mendatang';
       API.baca('kegiatan.list', { tab: tab, tingkat: '' }, { segar: 60000 }).catch(() => { });
       if (adm) API.baca('laporan.statistik', { tahun: String(new Date().getFullYear()) }, { segar: 60000 }).catch(() => { });
