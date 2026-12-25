@@ -128,7 +128,12 @@
       '<span class="chip soft">' + esc(j.jenjang || '-') + '</span><span class="pill ' + (PILL[j.status] || 'p-belum') + '">' + esc(j.status) + '</span>' + (j.dbl ? '<span class="pill p-dobel">Dobel</span>' : '') + '</div></div>' + banner(j) +
       '<div class="card"><div class="label">Informasi</div>' + baris('Jenis kelamin', j.jk === 'L' ? 'Laki-laki' : 'Perempuan') + baris('Tanggal lahir', j.tgl ? App.tgl(j.tgl) : '') + baris('Umur', j.umur !== '' ? j.umur + ' tahun' : '') + baris('Status keluarga', j.sk) + baris('Domisili', j.dom) + baris('Pendidikan', j.pend) + baris('Guru', j.guru) + '</div>' +
       '<div class="row"><a class="btn pri grow" href="#/data/ubah/' + esc(j.id) + '">Ubah</a><button class="btn grow" id="ss">Ubah status</button></div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn danger blk" id="hp">' + ic('trash', 16) + ' Hapus</button></div>';
+      '<div id="dpk"></div><div class="row" style="margin-top:10px"><button class="btn danger blk" id="hp">' + ic('trash', 16) + ' Hapus</button></div>';
+    API.call('dapukan.milik', { id: j.id }).then(r => {   // dapukan yang dipegang (bila ada)
+      const box = el.querySelector('#dpk'); if (!box || !r.rows.length) return;
+      const w = x => x.tingkat === 'daerah' ? 'Daerah' : (x.tingkat === 'desa' ? 'Desa ' : 'Kelompok ') + x.wilayah;
+      box.innerHTML = '<div class="card"><div class="label">Dapukan</div>' + r.rows.map(x => '<div class="row between" style="padding:6px 0"><b>' + esc(x.jabatan) + '</b><span class="muted" style="font-size:13px;text-align:right">' + esc(x.grup) + ' · ' + esc(w(x)) + '</span></div>').join('') + '</div>';
+    }).catch(() => { });
     el.querySelector('#hp').onclick = () => {
       const s = App.sheet('<h3 style="margin-bottom:6px">Hapus ' + esc(j.nama) + '?</h3><p class="muted" style="margin-top:0">Data dipindahkan ke <b>Tempat Sampah</b>: hilang dari daftar, absensi, dan statistik. Tidak dihapus permanen dan bisa dipulihkan kapan saja dari Data → Tempat Sampah.</p>' +
         (j.abs ? '<p class="muted">Data ini punya ' + j.abs + ' catatan absensi. Catatan itu tetap tersimpan, hanya tidak ikut terhitung selama di Tempat Sampah.</p>' : '') +

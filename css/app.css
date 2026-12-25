@@ -223,3 +223,10 @@ h1 .rb{width:30px;height:30px}.msg.u{background:linear-gradient(135deg,var(--tea
 }
 :root[data-mode="dark"] .pill[style*="background:var(--navy)"]{background:#1F4F5F!important}
 @media(min-width:900px){select.input[id^="f"]{flex:1 1 15%;min-width:130px}}
+
+/* v1.2.2 Dapukan */
+.dp-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:flex-start}.dp-row:last-child{border:0;padding-bottom:0}
+.dp-j{flex:0 0 38%;max-width:150px;font-weight:700;font-size:14px;padding-top:6px}@media(min-width:900px){.dp-j{flex-basis:34%;max-width:300px}}.dp-o{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dp-chip{display:inline-flex;align-items:center;gap:6px;height:auto;min-height:32px;padding:4px 6px 4px 10px;background:var(--alt);color:var(--tx)}.dp-chip a{color:inherit;text-decoration:none}.dp-chip small{font-size:11px}
+.dp-x{border:0;background:transparent;color:var(--danger);width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer;padding:0}.dp-x:hover,.dp-x:focus-visible{background:rgba(220,38,38,.12)}
+@media(max-width:420px){.dp-row{flex-direction:column;gap:4px}.dp-j{flex:none;max-width:none;padding-top:0}}

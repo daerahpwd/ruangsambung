@@ -74,7 +74,7 @@
         g.grup.map(x => '<div><div class="tile">' + esc(x.kode) + '</div><div class="grow"><div class="row between"><b>' + esc(x.nama) + '</b><span>' + x.total + ' anak <span class="muted" style="font-size:11px">(L ' + x.L + ' · P ' + x.P + ')</span></span></div>' + bar([{ v: x.total, c: 'var(--teal)' }, { v: mx - x.total, c: 'transparent' }]) + '</div></div>').join('') + '</div></div>';
     }
     function lainnya() {
-      const R = [['Asisten AI', 'sparkles', '#/asisten'], ['Saya & Ganti PIN', 'user', '#/saya']].concat(adm ? [['Laporan', 'chart', '#/laporan']] : [])
+      const R = [['Dapukan', 'badge', '#/dapukan'], ['Asisten AI', 'sparkles', '#/asisten'], ['Saya & Ganti PIN', 'user', '#/saya']].concat(adm ? [['Laporan', 'chart', '#/laporan']] : [])
         .concat(sup ? [['Pengguna', 'users', '#/pengaturan/pengguna'], ['Template WA', 'share', '#/pengaturan/template'], ['Penyedia AI', 'gear', '#/pengaturan/ai'], ['Referensi', 'grid', '#/pengaturan/referensi'], ['Audit', 'act', '#/pengaturan/audit']] : []);
       App.sheet('<h3 style="margin-bottom:8px">Lainnya</h3><div class="list">' + R.map(r => '<button class="row" data-go="' + r[2] + '" style="background:none;border:0;text-align:left;width:100%;padding:12px 0">' + ic(r[1]) + '<span class="grow"><b>' + r[0] + '</b></span>' + ic('chevron', 18) + '</button>').join('') + '</div>');
     }

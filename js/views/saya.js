@@ -13,6 +13,7 @@
         '<div class="card"><div class="label">Akun</div><div class="list">' +
         '<button class="row" id="gp" style="background:none;border:0;text-align:left;width:100%">' + tl('lock', '#14B8A6', '#0F766E') + '<span class="grow"><b>Ganti PIN</b></span>' + ic('chevron', 18) + '</button>' +
         (lepas ? '<button class="row" id="ps" style="background:none;border:0;text-align:left;width:100%">' + tl('download', '#3B82F6', '#1D4ED8') + '<span class="grow"><b>Pasang aplikasi</b><div class="muted" style="font-size:12px">Tambahkan ke layar utama</div></span>' + ic('chevron', 18) + '</button>' : '') +
+        '<a class="row" href="#/dapukan">' + tl('badge', '#F59E0B', '#D97706') + '<span class="grow"><b>Dapukan</b><div class="muted" style="font-size:12px">Pengurus Daerah, Desa, Kelompok</div></span>' + ic('chevron', 18) + '</a>' +
         (App.isSuper() ? '<a class="row" href="#/pengaturan">' + tl('gear', '#64748B', '#334155') + '<span class="grow"><b>Pengaturan</b><div class="muted" style="font-size:12px">Pengguna, referensi, template WA, AI</div></span>' + ic('chevron', 18) + '</a>' : '') +
         (App.isAdmin() ? '<a class="row" href="#/laporan">' + tl('chart', '#EC4899', '#BE185D') + '<span class="grow"><b>Laporan</b></span>' + ic('chevron', 18) + '</a>' : '') +
         '</div></div><div class="card" style="font-size:12px"><div class="label">Tentang</div>' + esc(C.APP_NAME) + ' v' + esc(C.VERSION) + '<br><span class="muted">Pendataan jamaah &amp; absensi Daerah Purwodadi</span></div>' +
